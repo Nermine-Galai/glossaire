@@ -28,3 +28,22 @@ test("homonymes et cycle de vie du terme",async()=>{
   await mock.supprimerTerme(a.id);
   await assert.rejects(mock.trouverTerme(a.id),e=>e.code==="TERME_INTROUVABLE");
 });
+
+test("filtres, contexte inconnu et obsolescence directe",async()=>{
+  const p={nom:"Escale",definition:"Arrêt prévu pendant le transport.",contexteId:"delivery",exemples:["Une escale à Tunis."],synonymes:[]};
+  await assert.rejects(mock.proposerTerme({...p,contexteId:"inconnu"}),e=>e.code==="CONTEXTE_INTROUVABLE");
+  const t=await mock.proposerTerme(p);
+  const autre=await mock.proposerTerme({...p,contexteId:"booking"});
+  assert.equal((await mock.listerTermes({q:"escale",contexteId:"delivery",statut:"PROPOSE"})).length,1);
+  assert.equal((await mock.trouverHomonymes("ESCALE")).length,2);
+  await mock.rendreObsolete(t.id);
+  assert.equal((await mock.trouverHomonymes("Escale")).length,1);
+  assert.equal((await mock.listerTermes({q:"escale",statut:"OBSOLETE"}))[0].id,t.id);
+  await assert.rejects(mock.supprimerTerme(t.id),e=>e.code==="SUPPRESSION_INTERDITE");
+  await assert.rejects(mock.validerTerme(t.id),e=>e.code==="TERME_OBSOLETE");
+  assert.deepEqual((await mock.listerEvenements(t.id)).map(e=>e.type).sort(),["TermePropose","TermeRenduObsolete"].sort());
+  await mock.validerTerme(autre.id);
+  const modifie=await mock.modifierTerme(autre.id,{definition:"Arrêt commercial pendant le transport.",exemples:p.exemples,synonymes:["Arrêt"]});
+  assert.equal(modifie.statut,"VALIDE");
+  assert.deepEqual(modifie.synonymes,["Arrêt"]);
+});

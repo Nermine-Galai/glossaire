@@ -11,7 +11,6 @@
   padding: 36px 28px 60px;
   background: #f3f6f8;
   color: var(--ink);
-  font-family: Arial, Helvetica, sans-serif;
   line-height: 1.55;
 }
 /* Dans la mise en page commune, le conteneur gère déjà les marges et le fond. */

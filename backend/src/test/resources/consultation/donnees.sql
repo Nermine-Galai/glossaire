@@ -1,0 +1,12 @@
+INSERT INTO contexte VALUES ('delivery','Delivery','Acheminement','CORE'),('customer','Customer','Suivi','CORE'),('billing','Billing','Facturation','GENERIC'),('booking','Booking','Réservation','SUPPORTING');
+INSERT INTO terme VALUES
+ ('00000000-0000-0000-0000-000000000001','Cargo','Expédition à acheminer.','delivery','VALIDE','2027-01-10 09:00:00','2027-01-10 09:00:00'),
+ ('00000000-0000-0000-0000-000000000002','Cargo','Objet suivi par le client.','customer','PROPOSE','2027-01-10 09:00:00','2027-01-10 09:00:00'),
+ ('00000000-0000-0000-0000-000000000003','Cargo','Objet à facturer.','billing','VALIDE','2027-01-10 09:00:00','2027-01-10 09:00:00'),
+ ('00000000-0000-0000-0000-000000000004','Cargo','Ancienne réservation.','booking','OBSOLETE','2027-01-10 09:00:00','2027-01-10 09:00:00');
+INSERT INTO terme_exemple VALUES ('00000000-0000-0000-0000-000000000001','Le cargo part de Tunis.');
+INSERT INTO terme_synonyme VALUES ('00000000-0000-0000-0000-000000000001','Expédition');
+INSERT INTO evenement_domaine VALUES
+ ('10000000-0000-0000-0000-000000000001','TermePropose','00000000-0000-0000-0000-000000000001','2027-01-10 09:00:00'),
+ ('10000000-0000-0000-0000-000000000002','TermeValide','00000000-0000-0000-0000-000000000001','2027-01-10 10:00:00'),
+ ('10000000-0000-0000-0000-000000000003','TermePropose','00000000-0000-0000-0000-000000000002','2027-01-10 11:00:00');

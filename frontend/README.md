@@ -1,36 +1,54 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Glossaire · Partie B
 
-## Getting Started
+La partie B fournit l’interface Next.js et les deux vues de consultation Spring Boot. Le mock conserve les changements dans le stockage local du navigateur.
 
-First, run the development server:
+## Démarrer l’interface
 
-```bash
+Prérequis : Node.js 20.9 ou plus récent et npm.
+
+```powershell
+cd frontend
+npm install
+Copy-Item .env.example .env.local
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Ouvrir http://localhost:3000. Si .env.local existe déjà, conserver ses valeurs ou les ajuster. Le mode mock affiche quatre contextes et dix termes. La page Homonymes compare Cargo dans Billing, Customer et Delivery.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Pages
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- / : recherche et filtres des termes.
+- /termes/nouveau : proposition.
+- /termes/[id] : détail et actions selon le statut.
+- /termes/[id]/modifier : modification du contenu.
+- /homonymes?nom=Cargo : comparaison par contexte.
+- /evenements : journal filtrable par terme.
 
-## Learn More
+Le lien /contextes est réservé à la partie C. Sa page sera disponible après intégration.
 
-To learn more about Next.js, take a look at the following resources:
+## Vérifications
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```powershell
+npm run typecheck
+npm test
+npm run build
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Consultation du backend
 
-## Deploy on Vercel
+Depuis la racine du dépôt commun, avec Java 17+ et Maven :
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```powershell
+cd backend
+mvn test
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Les tests @JdbcTest utilisent H2 et les scripts de src/test/resources/consultation. Le package consultation ne fait que des SELECT et ne dépend pas du modèle d’écriture.
+
+- GET /api/termes/homonymes?nom=Cargo
+- GET /api/evenements
+- GET /api/evenements?termeId={uuid}
+
+Après la fusion, démarrer le backend commun avec PostgreSQL, puis mettre NEXT_PUBLIC_USE_MOCK=false dans frontend/.env.local et relancer Next.js. NEXT_PUBLIC_API_URL vaut par défaut http://localhost:8080/api. Les paramètres de connexion PostgreSQL du démarrage autonome sont configurables avec GLOSSAIRE_DB_URL, GLOSSAIRE_DB_USER et GLOSSAIRE_DB_PASSWORD.
+
+Le démarrage autonome du backend de cette livraison expose uniquement les endpoints de consultation. Les endpoints de termes et de contextes seront fournis par les autres membres.

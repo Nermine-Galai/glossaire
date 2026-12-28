@@ -95,3 +95,4 @@ docker-compose.yml    PostgreSQL et Adminer
 - [3. Diagramme de classes](docs/3-diagramme-de-classes.md)
 - [4. Event Storming](docs/4-event-storming.md)
 - [5. Context Map](docs/5-context-map.md)
+- [6. Diagramme de cas d'utilisation](docs/6-cas-d-utilisation.md)

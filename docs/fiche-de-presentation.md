@@ -9,11 +9,10 @@
 
 ## Membres
 
-| Membre | Partie |
-|---|---|
-| *(nom à compléter)* | Backend : modules `terme` et `evenement`, fusion finale |
-| *(nom à compléter)* | Frontend Next.js et Read Models (`consultation`) |
-| *(nom à compléter)* | Module `contexte`, base de données, documentation DDD |
+| Nom et prénom | Groupe | Partie |
+|---|---|---|
+| Galai Nermine | ING 02 - G01 | Backend : modules `terme`, `evenement` et `contexte`, base de données, documentation DDD, fusion finale |
+| Aloui Tasnim | ING 02 - G01 | Frontend Next.js et Read Models (`consultation`) |
 
 ## Description
 
@@ -50,3 +49,4 @@ Spring Boot 3 (Java 17), Next.js (TypeScript), PostgreSQL (Docker).
 3. [Diagramme de classes](3-diagramme-de-classes.md)
 4. [Event Storming](4-event-storming.md)
 5. [Context Map](5-context-map.md)
+6. [Diagramme de cas d'utilisation](6-cas-d-utilisation.md)

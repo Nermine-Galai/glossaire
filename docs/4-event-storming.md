@@ -74,10 +74,10 @@ Le tableau devient du code. Chaque ligne est une commande, avec l'agrégat qui l
 
 | Commande 🟦 | Endpoint | Agrégat 🟨 et méthode | Règles | Événement 🟧 |
 |---|---|---|---|---|
-| Proposer un terme | `POST /api/termes` | `Terme.proposer(...)` | R1, R2, R3, contexte connu | `TermePropose` |
+| Proposer un terme | `POST /api/termes` | `Terme.proposer(...)` | R1, R2, R3, contexte connu | TermePropose |
 | Modifier un terme | `PUT /api/termes/{id}` | `Terme.modifier(...)` | R2, R6 | aucun |
-| Valider un terme | `POST /api/termes/{id}/valider` | `Terme.valider()` | R4, R5, R6 | `TermeValide` |
-| Rendre obsolète | `POST /api/termes/{id}/obsolete` | `Terme.rendreObsolete()` | R6 | `TermeRenduObsolete` |
+| Valider un terme | `POST /api/termes/{id}/valider` | `Terme.valider()` | R4, R5, R6 | TermeValide |
+| Rendre obsolète | `POST /api/termes/{id}/obsolete` | `Terme.rendreObsolete()` | R6 | TermeRenduObsolete |
 | Supprimer un terme | `DELETE /api/termes/{id}` | `Terme.verifierSuppressionPossible()` | R7 | aucun |
 | Créer un contexte | `POST /api/contextes` | `Contexte.creer(...)` | RC1, RC2, RC3 | aucun |
 
@@ -87,6 +87,8 @@ Le tableau devient du code. Chaque ligne est une commande, avec l'agrégat qui l
 | Journal des événements | `GET /api/evenements` | table `evenement_domaine` |
 | Liste des contextes | `GET /api/contextes` | table `contexte` |
 
+Dans le code, les trois événements sont une seule classe, `EvenementDomaine`, dont le champ `type` vaut TermePropose, TermeValide ou TermeRenduObsolete. `EvenementPublisherJdbc` les enregistre dans la table `evenement_domaine`.
+
 | Policy 🟪 | Dans le code |
 |---|---|
-| Quand `TermePropose`, alors vérifier les homonymes | `PolitiqueHomonymes` écoute l'événement et appelle `DetecteurHomonymes` |
+| Quand TermePropose, alors vérifier les homonymes | `PolitiqueHomonymes` écoute les événements, ne réagit qu'au type TermePropose, et appelle `DetecteurHomonymes` |

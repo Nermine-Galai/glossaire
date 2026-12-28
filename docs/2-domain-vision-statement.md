@@ -28,7 +28,7 @@ Chaque module du backend a les quatre mêmes couches :
 
 | Couche | Rôle | Exemple (module contexte) |
 |---|---|---|
-| `api` | Interface utilisateur : reçoit les requêtes HTTP, renvoie le JSON du contrat. | `ContexteController`, `GestionnaireErreursContexte` |
+| `api` | Interface utilisateur : reçoit les requêtes HTTP, renvoie le JSON du contrat et les erreurs. | `ContexteController`, `ContexteDto` |
 | `application` | Cas d'utilisation : enchaîne les étapes, sans règle métier. | `ContexteService` |
 | `domain` | Le modèle et ses règles. Ne dépend de rien (ni Spring, ni JPA). | `Contexte`, `CodeContexte`, `TypeSousDomaine`, `ContexteRepository` |
 | `infrastructure` | Technique : base de données. | `ContexteJpa`, `ContexteRepositoryAdapter` |

@@ -1,50 +1,70 @@
 package tn.issat.glossaire.contexte.domain;
 
 /**
- * Agregat (racine) du module Contexte. Son identite est son code.
+ * Agregat (racine) du module contexte. Son identite est son code.
  * Un Terme pointe vers un Contexte uniquement par cet identifiant (slide 26).
  */
 public class Contexte {
 
-    private final CodeContexte code;
-    private final String nom;
-    private final String description;
-    private final TypeSousDomaine type;
+    private CodeContexte code;
+    private String nom;
+    private String description;
+    private TypeSousDomaine type;
 
-    private Contexte(CodeContexte code, String nom, String description, TypeSousDomaine type) {
-        this.code = code;
-        this.nom = nom;
-        this.description = description;
-        this.type = type;
+    // Constructeur prive : de l'exterieur, on passe par creer(...).
+    private Contexte() {
     }
 
     /** Factory : la seule facon de creer un contexte valide (regle RC3). */
     public static Contexte creer(CodeContexte code, String nom, String description, TypeSousDomaine type) {
-        if (code == null || type == null
-                || nom == null || nom.strip().length() < 2 || nom.strip().length() > 100
-                || (description != null && description.strip().length() > 500))
+        // RC3 : le type de sous-domaine est obligatoire
+        if (code == null || type == null) {
             throw new ContexteException("CONTEXTE_INVALIDE");
-        String texte = description == null || description.isBlank() ? null : description.strip();
-        return new Contexte(code, nom.strip(), texte, type);
+        }
+
+        // RC3 : nom de 2 a 100 caracteres
+        if (nom == null) {
+            throw new ContexteException("CONTEXTE_INVALIDE");
+        }
+        String nomPropre = nom.strip();
+        if (nomPropre.length() < 2 || nomPropre.length() > 100) {
+            throw new ContexteException("CONTEXTE_INVALIDE");
+        }
+
+        // La description est facultative, 500 caracteres au maximum (taille de la colonne).
+        String descriptionPropre = null;
+        if (description != null && !description.isBlank()) {
+            descriptionPropre = description.strip();
+            if (descriptionPropre.length() > 500) {
+                throw new ContexteException("CONTEXTE_INVALIDE");
+            }
+        }
+
+        Contexte contexte = new Contexte();
+        contexte.code = code;
+        contexte.nom = nomPropre;
+        contexte.description = descriptionPropre;
+        contexte.type = type;
+        return contexte;
     }
 
     public boolean estCore() {
         return type == TypeSousDomaine.CORE;
     }
 
-    public CodeContexte code() {
+    public CodeContexte getCode() {
         return code;
     }
 
-    public String nom() {
+    public String getNom() {
         return nom;
     }
 
-    public String description() {
+    public String getDescription() {
         return description;
     }
 
-    public TypeSousDomaine type() {
+    public TypeSousDomaine getType() {
         return type;
     }
 }

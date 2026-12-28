@@ -10,13 +10,13 @@ Ces mots sont les mêmes partout : dans nos discussions, dans le code (classes e
 |---|---|---|
 | **Terme** | Un mot du vocabulaire officiel d'une équipe, défini dans un seul contexte. | `Terme` (agrégat) |
 | **Définition** | La phrase qui donne le sens d'un terme dans son contexte (10 à 500 caractères). | `Definition` (objet valeur) |
-| **Exemple** | Une phrase concrète qui montre le terme utilisé dans son contexte. | `Exemple` (objet valeur) |
+| **Exemple** | Une phrase concrète qui montre le terme utilisé dans son contexte. | `exemples` dans `Terme` |
 | **Synonyme** | Un autre mot que l'équipe accepte pour désigner le même terme. | `synonymes` dans `Terme` |
 | **Contexte** | Le Bounded Context dans lequel un terme a un sens clair et unique (Delivery, Billing…). | `Contexte` (agrégat), `ContexteId` |
 | **Type de sous-domaine** | La place d'un contexte dans le métier : Core, Supporting ou Generic. | `TypeSousDomaine` |
 | **Statut** | L'état d'un terme dans son cycle de vie : PROPOSE, VALIDE ou OBSOLETE. | `StatutTerme` |
 | **Homonyme** | Un terme qui porte le même nom qu'un autre terme, mais dans un autre contexte, avec son propre sens. | `DetecteurHomonymes` |
-| **Événement** | Un fait important qui vient de se produire sur un terme. | `TermePropose`, `TermeValide`, `TermeRenduObsolete` |
+| **Événement** | Un fait important qui vient de se produire sur un terme : TermePropose, TermeValide ou TermeRenduObsolete. | `EvenementDomaine` et son `type` |
 
 ## Les verbes
 

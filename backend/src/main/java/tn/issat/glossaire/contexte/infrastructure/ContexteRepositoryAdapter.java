@@ -1,5 +1,6 @@
 package tn.issat.glossaire.contexte.infrastructure;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -11,11 +12,11 @@ import tn.issat.glossaire.contexte.domain.Contexte;
 import tn.issat.glossaire.contexte.domain.ContexteRepository;
 import tn.issat.glossaire.contexte.domain.TypeSousDomaine;
 
-/** Implemente le repository du domaine avec Spring Data JPA. */
+/** Tient la promesse ContexteRepository du domaine, avec Spring Data JPA. */
 @Repository
 public class ContexteRepositoryAdapter implements ContexteRepository {
 
-    private final ContexteJpaRepository jpa;
+    private ContexteJpaRepository jpa;
 
     public ContexteRepositoryAdapter(ContexteJpaRepository jpa) {
         this.jpa = jpa;
@@ -23,18 +24,31 @@ public class ContexteRepositoryAdapter implements ContexteRepository {
 
     @Override
     public void sauvegarder(Contexte contexte) {
-        jpa.save(new ContexteJpa(contexte.code().valeur(), contexte.nom(),
-                contexte.description(), contexte.type().name()));
+        ContexteJpa ligne = new ContexteJpa(
+                contexte.getCode().valeur(),
+                contexte.getNom(),
+                contexte.getDescription(),
+                contexte.getType().name());
+        jpa.save(ligne);
     }
 
     @Override
     public Optional<Contexte> trouver(CodeContexte code) {
-        return jpa.findById(code.valeur()).map(this::versDomaine);
+        Optional<ContexteJpa> ligne = jpa.findById(code.valeur());
+        if (ligne.isEmpty()) {
+            return Optional.empty();
+        }
+        return Optional.of(versDomaine(ligne.get()));
     }
 
     @Override
     public List<Contexte> lister() {
-        return jpa.findAll(Sort.by("id")).stream().map(this::versDomaine).toList();
+        List<Contexte> resultat = new ArrayList<>();
+        List<ContexteJpa> lignes = jpa.findAll(Sort.by("id"));
+        for (ContexteJpa ligne : lignes) {
+            resultat.add(versDomaine(ligne));
+        }
+        return resultat;
     }
 
     @Override
@@ -42,8 +56,12 @@ public class ContexteRepositoryAdapter implements ContexteRepository {
         return jpa.existsById(code.valeur());
     }
 
+    // Base de donnees -> domaine
     private Contexte versDomaine(ContexteJpa ligne) {
-        return Contexte.creer(new CodeContexte(ligne.getId()), ligne.getNom(),
-                ligne.getDescription(), TypeSousDomaine.depuis(ligne.getTypeSousDomaine()));
+        return Contexte.creer(
+                new CodeContexte(ligne.getId()),
+                ligne.getNom(),
+                ligne.getDescription(),
+                TypeSousDomaine.depuis(ligne.getTypeSousDomaine()));
     }
 }

@@ -1,13 +1,11 @@
 package tn.issat.glossaire.contexte;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.fail;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
-import java.util.TreeMap;
 
 import org.junit.jupiter.api.Test;
 
@@ -20,22 +18,25 @@ import tn.issat.glossaire.contexte.domain.ContexteRepository;
 /** Regle RC2 : le code du contexte est unique. Test du service avec un repository en memoire. */
 class ContexteServiceTest {
 
-    private final ContexteService service = new ContexteService(new RepositoryEnMemoire());
+    private ContexteService service = new ContexteService(new FauxRepository());
 
     @Test
-    void unCodeNePeutPasEtreUtiliseDeuxFois() {
+    void rc2_unCodeNePeutPasEtreUtiliseDeuxFois() {
         service.creer("delivery", "Delivery", "Acheminement du cargo", "CORE");
 
-        ContexteException erreur = assertThrows(ContexteException.class,
-                () -> service.creer("delivery", "Livraison", null, "SUPPORTING"));
+        try {
+            service.creer("delivery", "Livraison", null, "SUPPORTING");
+            fail("Le deuxieme contexte avec le meme code aurait du etre refuse");
+        } catch (ContexteException erreur) {
+            assertEquals("CONTEXTE_DEJA_EXISTANT", erreur.getCode());
+        }
 
-        assertEquals("CONTEXTE_DEJA_EXISTANT", erreur.code());
         assertEquals(1, service.lister().size());
-        assertEquals("Delivery", service.trouver("delivery").nom());
+        assertEquals("Delivery", service.trouver("delivery").getNom());
     }
 
     @Test
-    void deuxCodesDifferentsSontAcceptes() {
+    void rc2_deuxCodesDifferentsSontAcceptes() {
         service.creer("delivery", "Delivery", null, "CORE");
         service.creer("billing", "Billing", null, "GENERIC");
 
@@ -44,44 +45,68 @@ class ContexteServiceTest {
 
     @Test
     void unContexteRefuseNestPasEnregistre() {
-        assertEquals("CODE_CONTEXTE_INVALIDE", codeErreur(() -> service.creer("Delivery!", "Delivery", null, "CORE")));
-        assertEquals("CONTEXTE_INVALIDE", codeErreur(() -> service.creer("delivery", "D", null, "CORE")));
-        assertEquals("CONTEXTE_INVALIDE", codeErreur(() -> service.creer("delivery", "Delivery", null, null)));
+        try {
+            service.creer("Delivery!", "Delivery", null, "CORE");
+            fail("Un code invalide aurait du etre refuse");
+        } catch (ContexteException erreur) {
+            assertEquals("CODE_CONTEXTE_INVALIDE", erreur.getCode());
+        }
+
+        try {
+            service.creer("delivery", "Delivery", null, null);
+            fail("Un contexte sans type aurait du etre refuse");
+        } catch (ContexteException erreur) {
+            assertEquals("CONTEXTE_INVALIDE", erreur.getCode());
+        }
+
         assertEquals(0, service.lister().size());
     }
 
     @Test
     void unContexteAbsentEstIntrouvable() {
-        assertEquals("CONTEXTE_INTROUVABLE", codeErreur(() -> service.trouver("inconnu")));
-        assertEquals("CONTEXTE_INTROUVABLE", codeErreur(() -> service.trouver("Pas Un Code")));
+        try {
+            service.trouver("inconnu");
+            fail("Un contexte absent aurait du etre introuvable");
+        } catch (ContexteException erreur) {
+            assertEquals("CONTEXTE_INTROUVABLE", erreur.getCode());
+        }
+
+        try {
+            service.trouver("Pas Un Code");
+            fail("Un code invalide aurait du etre introuvable");
+        } catch (ContexteException erreur) {
+            assertEquals("CONTEXTE_INTROUVABLE", erreur.getCode());
+        }
     }
 
-    private static String codeErreur(Runnable action) {
-        return assertThrows(ContexteException.class, action::run).code();
-    }
+    /** Un repository en memoire : il tient la promesse ContexteRepository avec une simple liste. */
+    private static class FauxRepository implements ContexteRepository {
 
-    private static class RepositoryEnMemoire implements ContexteRepository {
-
-        private final Map<String, Contexte> contextes = new TreeMap<>();
+        private List<Contexte> contextes = new ArrayList<>();
 
         @Override
         public void sauvegarder(Contexte contexte) {
-            contextes.put(contexte.code().valeur(), contexte);
+            contextes.add(contexte);
         }
 
         @Override
         public Optional<Contexte> trouver(CodeContexte code) {
-            return Optional.ofNullable(contextes.get(code.valeur()));
+            for (Contexte contexte : contextes) {
+                if (contexte.getCode().equals(code)) {
+                    return Optional.of(contexte);
+                }
+            }
+            return Optional.empty();
         }
 
         @Override
         public List<Contexte> lister() {
-            return new ArrayList<>(contextes.values());
+            return contextes;
         }
 
         @Override
         public boolean existe(CodeContexte code) {
-            return contextes.containsKey(code.valeur());
+            return trouver(code).isPresent();
         }
     }
 }

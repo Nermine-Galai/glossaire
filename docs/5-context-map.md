@@ -28,7 +28,7 @@ flowchart TB
 | **Bounded Context** | Customer / Supplier | Ils sont le fournisseur (amont), nous le client (aval) | Nos termes sont rangés par contexte. Les contextes viennent de leur module : nous leur disons ce dont nous avons besoin (un identifiant, un nom). |
 | **Bounded Context** | Anticorruption Layer | De notre côté | `ContexteGateway` traduit leurs données en notre `ContexteId`. Si leur modèle change, seul l'adaptateur change, pas notre modèle. |
 | **Entity** | Open-host Service + Published Language | Nous sommes en amont | Leurs entités peuvent porter le nom d'un terme validé de notre glossaire. Ils lisent notre API REST. |
-| **Event** | Open-host Service + Published Language | Nous sommes en amont | Leurs événements peuvent utiliser nos termes ; nos propres événements (`TermePropose`, `TermeValide`, `TermeRenduObsolete`) sont publiés dans un format documenté. |
+| **Event** | Open-host Service + Published Language | Nous sommes en amont | Leurs événements peuvent utiliser nos termes ; nos propres événements (TermePropose, TermeValide, TermeRenduObsolete) sont publiés dans un format documenté. |
 | **Context Map** | Open-host Service + Published Language | Nous sommes en amont | Leur carte peut afficher, pour chaque contexte, le vocabulaire que nous y avons défini. |
 
 ## Les patterns chez nous

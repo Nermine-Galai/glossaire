@@ -4,10 +4,13 @@ package tn.issat.glossaire.contexte.domain;
 public enum TypeSousDomaine {
     CORE, SUPPORTING, GENERIC;
 
-    /** Traduit le texte recu de l'exterieur. Un type absent ou inconnu viole la regle RC3. */
+    /** Transforme le texte recu ("CORE"...) en type. Un type absent ou inconnu viole la regle RC3. */
     public static TypeSousDomaine depuis(String texte) {
-        for (TypeSousDomaine type : values())
-            if (type.name().equals(texte)) return type;
+        for (TypeSousDomaine type : values()) {
+            if (type.name().equals(texte)) {
+                return type;
+            }
+        }
         throw new ContexteException("CONTEXTE_INVALIDE");
     }
 }

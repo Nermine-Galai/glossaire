@@ -1,0 +1,14 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: glossaire_db
+      POSTGRES_USER: glossaire
+      POSTGRES_PASSWORD: glossaire
+    ports: ["5432:5432"]
+    volumes:
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/1-schema.sql
+      - ./database/seed.sql:/docker-entrypoint-initdb.d/2-seed.sql
+  adminer:                      # pour voir la base dans le navigateur
+    image: adminer
+    ports: ["8081:8080"]

@@ -65,6 +65,28 @@ PROPOSE ──valider──▶ VALIDE ──rendre obsolète──▶ OBSOLETE (
    └────────────rendre obsolète────────────────────▲
 ```
 
+## Captures d'écran
+
+**La liste des termes**, avec la recherche et les filtres :
+
+![Liste des termes](captures/termes.png)
+
+**Les homonymes** : le mot « Cargo » dans trois contextes, côte à côte :
+
+![Homonymes de Cargo](captures/homonymes.png)
+
+**La fiche d'un terme**, avec les boutons selon son statut :
+
+![Fiche d'un terme](captures/detail.png)
+
+**Le journal des événements** :
+
+![Journal des événements](captures/evenements.png)
+
+**Les contextes**, avec leur type de sous-domaine :
+
+![Contextes](captures/contextes.png)
+
 ## À quoi ça sert
 
 Une équipe écrit ici son vocabulaire officiel, contexte par contexte.
